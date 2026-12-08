@@ -92,6 +92,7 @@ class Beam:
     """
     こうかとんが放つビームに関するクラス
     """
+
     def __init__(self, bird: "Bird"):
         """
         ビーム画像Surfaceを生成する
@@ -119,6 +120,7 @@ class Bomb:
     """
     爆弾に関するクラス
     """
+
     def __init__(self, color: tuple[int, int, int], rad: int):
         """
         引数に基づき爆弾円Surfaceを生成する
@@ -150,6 +152,7 @@ class Explosion:
     """
     爆弾を打ち落とした時の爆発エフェクトに関するクラス
     """
+
     def __init__(self, bomb: "Bomb", life: int):
         """
         爆発画像Surfaceを生成する
@@ -178,6 +181,7 @@ class Score:
     """
     打ち落とした爆弾の数（スコア）を表示するクラス
     """
+
     def __init__(self):
         """
         スコア表示用の文字列Surfaceを生成する
@@ -203,6 +207,7 @@ class TimeLimit:
     制限時間を管理・表示するクラス
     時間切れまで生き残ればゲームクリア
     """
+
     def __init__(self, sec: int):
         """
         制限時間表示用の文字列Surfaceを生成する
