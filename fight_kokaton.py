@@ -198,6 +198,39 @@ class Score:
         screen.blit(self.img, self.rct)
 
 
+class TimeLimit:
+    """
+    制限時間を管理・表示するクラス
+    時間切れまで生き残ればゲームクリア
+    """
+    def __init__(self, sec: int):
+        """
+        制限時間表示用の文字列Surfaceを生成する
+        引数 sec：制限時間（秒）
+        """
+        self.fonto = pg.font.Font(None, 50)
+        self.color = (0, 0, 0)  # 文字色：黒
+        self.frames = sec * 50  # 50fpsなので秒数×50フレーム
+        self.img = self.fonto.render(f"Time: {sec}", 0, self.color)
+        self.rct = self.img.get_rect()
+        self.rct.center = WIDTH - 100, 50  # 画面右上
+
+    def is_over(self) -> bool:
+        """
+        制限時間が0になったかを返す
+        """
+        return self.frames <= 0
+
+    def update(self, screen: pg.Surface):
+        """
+        残り時間を1フレーム減らし，残り秒数を画面に転送する
+        引数 screen：画面Surface
+        """
+        self.frames -= 1
+        self.img = self.fonto.render(f"Time: {max(self.frames, 0) // 50}", 0, self.color)
+        screen.blit(self.img, self.rct)
+
+
 def main():
     pg.display.set_caption("たたかえ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))
@@ -207,6 +240,7 @@ def main():
     beams = []  # ビームのリスト
     exps = []  # 爆発エフェクトのリスト
     score = Score()
+    limit = TimeLimit(30)  # 制限時間30秒
     clock = pg.time.Clock()
     tmr = 0
     while True:
@@ -254,6 +288,16 @@ def main():
         for exp in exps:
             exp.update(screen)
         score.update(screen)
+        limit.update(screen)
+        if limit.is_over() or len(bombs) == 0:
+            # 時間切れまで生き残るか，爆弾を全滅させたらゲームクリア
+            fonto = pg.font.Font(None, 80)
+            txt = fonto.render("Game Clear!", True, (0, 0, 255))
+            screen.blit(txt, [WIDTH//2-170, HEIGHT//2])
+            bird.change_img(9, screen)
+            pg.display.update()
+            time.sleep(2)
+            return
         pg.display.update()
         tmr += 1
         clock.tick(50)
