@@ -171,7 +171,7 @@ def main():
     bg_img = pg.image.load("fig/pg_bg.jpg")
     bird = Bird((300, 200))
     bombs = [Bomb((255, 0, 0), 10) for _ in range(NUM_OF_BOMBS)]  # 爆弾のリスト
-    beam = None  # ゲーム初期化時にはビームは存在しない
+    beams = []  # ビームのリスト
     score = Score()
     clock = pg.time.Clock()
     tmr = 0
@@ -181,7 +181,7 @@ def main():
                 return
             if event.type == pg.KEYDOWN and event.key == pg.K_SPACE:
                 # スペースキー押下でBeamクラスのインスタンス生成
-                beam = Beam(bird)
+                beams.append(Beam(bird))
         screen.blit(bg_img, [0, 0])
 
         for bomb in bombs:
@@ -196,18 +196,22 @@ def main():
                 return
 
         for b, bomb in enumerate(bombs):
-            if beam is not None and beam.rct.colliderect(bomb.rct):
-                # ビームと爆弾が衝突したら，両方を消滅させる
-                beam = None
-                bombs[b] = None
-                score.score += 1  # 1点アップ
-                bird.change_img(6, screen)  # 爆弾を撃ち落としたら喜ぶこうかとん
-                pg.display.update()
+            for j, beam in enumerate(beams):
+                if beam is not None and beam.rct.colliderect(bomb.rct):
+                    # ビームと爆弾が衝突したら，両方を消滅させる
+                    beams[j] = None
+                    bombs[b] = None
+                    score.score += 1  # 1点アップ
+                    bird.change_img(6, screen)  # 爆弾を撃ち落としたら喜ぶこうかとん
+                    pg.display.update()
+                    break
         bombs = [bomb for bomb in bombs if bomb is not None]  # 撃ち落とされていない爆弾だけ残す
+        # 衝突していない，かつ画面内にあるビームだけ残す
+        beams = [beam for beam in beams if beam is not None and check_bound(beam.rct) == (True, True)]
 
         key_lst = pg.key.get_pressed()
         bird.update(key_lst, screen)
-        if beam is not None:
+        for beam in beams:
             beam.update(screen)
         for bomb in bombs:
             bomb.update(screen)
